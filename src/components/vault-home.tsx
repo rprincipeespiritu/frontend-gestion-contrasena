@@ -15,6 +15,7 @@ import {
 } from "@/lib/types";
 import { relativeTime } from "@/lib/time";
 import { UiIcon, type IconName } from "@/components/ui-icon";
+import { folderEntries } from "@/lib/folders";
 
 const TABS: { id: "all" | ItemType; label: string; icon: IconName }[] = [
   { id: "all", label: "Todos", icon: "grid" },
@@ -60,7 +61,8 @@ export function VaultHome() {
   const selected = items.find((item) => item.id === selectedId) ?? null;
   const panelOpen = creating || Boolean(selected);
   const panelMode = creating ? "new" : editing && selected ? "edit" : "view";
-  const folderName = folders.find((folder) => folder.id === folderId)?.name;
+  const folderPaths = new Map(folderEntries(folders).map(({ folder, path }) => [folder.id, path]));
+  const folderName = folderId ? folderPaths.get(folderId) : undefined;
   const allVisibleSelected = visible.length > 0 && visible.every((item) => selectedIds.has(item.id));
   const selectedCount = selectedIds.size;
 
@@ -142,7 +144,7 @@ export function VaultHome() {
         <div className="vault-heading mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--accent)]">Tu espacio seguro</p>
-            <h1 className="text-3xl font-bold tracking-tight">{folderName || "Bóveda"}</h1>
+            <h1 className="break-words text-3xl font-bold tracking-tight">{folderName || "Bóveda"}</h1>
             <p className="mt-1.5 text-sm text-[var(--muted)]">Tus contraseñas y datos, siempre a mano.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -313,7 +315,7 @@ export function VaultHome() {
                       </td>
                       {panelOpen ? null : (
                         <td className="hidden px-4 py-3 text-[var(--muted)] lg:table-cell">
-                          {item.folderId ? <span className="folder-badge"><UiIcon name="folder" size={13} /><span className="truncate">{folders.find((folder) => folder.id === item.folderId)?.name || "—"}</span></span> : <span className="text-xs">Sin carpeta</span>}
+                          {item.folderId ? <span className="folder-badge" title={folderPaths.get(item.folderId)}><UiIcon name="folder" size={13} /><span className="truncate">{folderPaths.get(item.folderId) || "—"}</span></span> : <span className="text-xs">Sin carpeta</span>}
                         </td>
                       )}
                       <td className="pr-3"><button type="button" className="row-open" aria-label={`Abrir ${itemTitle(item)}`} onClick={(e) => { e.stopPropagation(); openItem(item.id); }}><UiIcon name="chevron" size={17} /></button></td>

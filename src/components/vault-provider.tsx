@@ -66,7 +66,7 @@ type VaultContextValue = {
   destroyItem: (id: string) => Promise<void>;
   emptyTrash: () => Promise<void>;
   touchItem: (id: string) => Promise<void>;
-  createFolder: (name: string) => Promise<FolderDecrypted>;
+  createFolder: (name: string, parentId?: string | null) => Promise<FolderDecrypted>;
   deleteFolder: (id: string) => Promise<void>;
   refreshVault: () => Promise<void>;
 };
@@ -121,9 +121,9 @@ async function decryptFolders(folders: EncryptedFolder[], key: CryptoKey) {
     try {
       const name = await decryptJson<unknown>(folder.nameCipher, key);
       const label = typeof name === "string" ? name.trim() : "";
-      result.push({ id: folder.id, name: label || "Carpeta" });
+      result.push({ id: folder.id, name: label || "Carpeta", parentId: folder.parentId ?? null });
     } catch {
-      result.push({ id: folder.id, name: "Carpeta" });
+      result.push({ id: folder.id, name: "Carpeta", parentId: folder.parentId ?? null });
     }
   }
   return result;
@@ -367,13 +367,13 @@ export function VaultProvider({
     }
   }, []);
 
-  const createFolder = useCallback(async (name: string) => {
+  const createFolder = useCallback(async (name: string, parentId: string | null = null) => {
     const key = keyRef.current;
     if (!key) throw new Error("Bóveda bloqueada");
     const nameCipher = await encryptJson(name, key);
     const res = await api<{ folder: EncryptedFolder }>("/api/folders", {
       method: "POST",
-      body: JSON.stringify({ nameCipher }),
+      body: JSON.stringify({ nameCipher, parentId }),
     });
     const [folder] = await decryptFolders([res.folder], key);
     if (!folder) throw new Error("No se pudo crear la carpeta");
@@ -383,8 +383,13 @@ export function VaultProvider({
 
   const deleteFolder = useCallback(async (id: string) => {
     await api(`/api/folders/${id}`, { method: "DELETE" });
-    setFolders((prev) => prev.filter((folder) => folder.id !== id));
+    setFolders((prev) => prev.filter((folder) => folder.id !== id).map((folder) =>
+      folder.parentId === id ? { ...folder, parentId: null } : folder,
+    ));
     setItems((prev) =>
+      prev.map((item) => (item.folderId === id ? { ...item, folderId: null } : item)),
+    );
+    setTrashItems((prev) =>
       prev.map((item) => (item.folderId === id ? { ...item, folderId: null } : item)),
     );
   }, []);

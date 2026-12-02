@@ -95,7 +95,8 @@ function ImportInner() {
     setResult(null);
     setProgress({ done: 0, total: work.length });
     const folderIds = new Map<string, string>(
-      folders.map((folder) => [folder.name.trim().toLowerCase(), folder.id]),
+      // Imported flat labels refer to root folders, never a same-named subfolder.
+      folders.filter((folder) => !folder.parentId).map((folder) => [folder.name.trim().toLowerCase(), folder.id]),
     );
     let created = 0;
     let updated = 0;

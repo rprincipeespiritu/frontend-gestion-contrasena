@@ -1,5 +1,7 @@
 "use client";
 
+import { folderEntries } from "@/lib/folders";
+
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CopyButton } from "@/components/copy-button";
@@ -173,9 +175,9 @@ export function ItemForm({
           onChange={(e) => setFolderId(e.target.value)}
         >
           <option value="">Sin carpeta</option>
-          {folders.map((folder) => (
+          {folderEntries(folders).map(({ folder, path }) => (
             <option key={folder.id} value={folder.id}>
-              {folder.name}
+              {path}
             </option>
           ))}
         </select>
