@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getToken } from "@/lib/api";
-import { TRIAL_DAYS } from "@/lib/plan";
+import { FREE_ITEM_LIMIT, TRIAL_DAYS } from "@/lib/plan";
 
 const FEATURES = [
   {
@@ -142,7 +142,7 @@ export function LandingPage() {
             <PlanCard
               name="Gratuito"
               price="Siempre gratis"
-              points={["Hasta 50 elementos en la bóveda", "1 máscara de email", "Generador, salud y filtraciones"]}
+              points={[`Hasta ${FREE_ITEM_LIMIT} elementos en la bóveda`, "1 máscara de email", "Generador, salud y filtraciones"]}
               href={signedIn ? "/plan" : "/register"}
               cta={signedIn ? "Ver mi plan" : "Crear cuenta gratis"}
             />
@@ -150,7 +150,7 @@ export function LandingPage() {
               name="Prueba"
               price={`${TRIAL_DAYS} días`}
               highlight
-              points={["Todo lo de Premium", "Máscaras ilimitadas (hasta 100)", "Bóveda sin el tope de 50 elementos"]}
+              points={["Todo lo de Premium", "Máscaras ilimitadas (hasta 100)", `Bóveda sin el tope de ${FREE_ITEM_LIMIT} elementos`]}
               href={signedIn ? "/plan" : "/register?trial=1"}
               cta={signedIn ? "Activar o ver prueba" : "Activar plan de prueba"}
             />

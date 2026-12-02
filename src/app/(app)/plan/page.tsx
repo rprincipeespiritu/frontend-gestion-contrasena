@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { LockGate } from "@/components/lock-gate";
 import { ApiError, api } from "@/lib/api";
-import { FREE_PLAN, formatPlanDate, type PlanStatus } from "@/lib/plan";
+import { FREE_ITEM_LIMIT, FREE_PLAN, formatPlanDate, type PlanStatus } from "@/lib/plan";
 import { useVault } from "@/components/vault-provider";
 
 export default function PlanPage() {
@@ -99,7 +99,7 @@ function PlanInner() {
               ? trialUntil
                 ? `Prueba Premium hasta el ${trialUntil}.`
                 : "Prueba Premium activa."
-              : `Hasta ${plan.limits.items ?? 50} elementos y ${plan.limits.masks} máscara de email.`}
+              : `Hasta ${plan.limits.items ?? FREE_ITEM_LIMIT} elementos y ${plan.limits.masks} máscara de email.`}
         </p>
       </section>
 

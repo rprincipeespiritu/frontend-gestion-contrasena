@@ -77,6 +77,7 @@ export type EncryptedItem = {
 export type EncryptedFolder = {
   id: string;
   nameCipher: string;
+  parentId?: string | null;
 };
 
 export type VaultItemDecrypted = {
@@ -93,6 +94,7 @@ export type VaultItemDecrypted = {
 export type FolderDecrypted = {
   id: string;
   name: string;
+  parentId: string | null;
 };
 
 import type { PlanStatus } from "./plan";

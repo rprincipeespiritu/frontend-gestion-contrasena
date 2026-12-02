@@ -53,6 +53,14 @@ body {
 .folder-count { background: var(--surface-2); color: var(--muted); }
 .folder-add { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid #d9e3fc; border-radius: 8px; background: #edf2ff; color: var(--accent); }
 .folder-add:hover { background: #dce6ff; }
+.folder-tree-row { display: flex; align-items: center; min-width: 0; }
+.folder-tree-toggle { display: grid; place-items: center; width: 20px; min-height: 32px; flex-shrink: 0; color: var(--muted); border-radius: 6px; }
+.folder-tree-link { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; padding: 9px 4px; border-radius: 8px; font-size: 12px; }
+.folder-tree-link:hover, .folder-tree-toggle:hover { background: var(--surface-2); }
+.folder-tree-link[aria-current="page"] { color: var(--accent); background: #eaf0ff; font-weight: 600; }
+.folder-tree-action { display: grid; place-items: center; width: 24px; min-height: 32px; flex-shrink: 0; border-radius: 6px; color: var(--muted); }
+.folder-tree-action:hover { background: #eaf0ff; color: var(--accent); }
+.folder-tree-delete:hover { color: var(--danger); background: #fff2f4; }
 .tool-link { font-size: 12px; min-height: 38px; }
 .tool-link > svg { color: #7b88a5; }
 .tool-link[aria-current="page"] > svg { color: var(--accent); }

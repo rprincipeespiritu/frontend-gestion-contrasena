@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { useVault } from "@/components/vault-provider";
 import { avatarErrorMessage, initialsFromEmail, uploadProfilePhoto } from "@/lib/avatar";
 import { UiIcon, type IconName } from "@/components/ui-icon";
+import { FolderTree } from "@/components/folder-tree";
+import { folderEntries } from "@/lib/folders";
 
 const NAV: { href: string; label: string; icon: IconName }[] = [
   { href: "/vault", label: "Bóveda", icon: "vault" },
@@ -43,12 +45,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const searchRef = useRef<HTMLInputElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
+  const [toolsExpanded, setToolsExpanded] = useState(() => pathname.startsWith("/tools/"));
   const [navPathname, setNavPathname] = useState(pathname);
   const [folderName, setFolderName] = useState("");
+  const [folderParentId, setFolderParentId] = useState("");
+  const [folderDeleteError, setFolderDeleteError] = useState<string | null>(null);
   const [folderError, setFolderError] = useState<string | null>(null);
   const [folderBusy, setFolderBusy] = useState(false);
   const [folderModalOpen, setFolderModalOpen] = useState(false);
   const folderInputRef = useRef<HTMLInputElement>(null);
+  const orderedFolders = folderEntries(folders);
+  const folderCounts = new Map<string, number>();
+  for (const item of items) {
+    if (item.folderId) folderCounts.set(item.folderId, (folderCounts.get(item.folderId) ?? 0) + 1);
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -68,6 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (navPathname !== pathname) {
     setNavPathname(pathname);
     setNavOpen(false);
+    if (pathname.startsWith("/tools/")) setToolsExpanded(true);
   }
 
   useEffect(() => {
@@ -108,7 +119,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   function closeFolderModal() {
     setFolderModalOpen(false);
     setFolderName("");
+    setFolderParentId("");
     setFolderError(null);
+  }
+
+  function openFolderModal(parentId = "") {
+    setNavOpen(false);
+    setFolderParentId(parentId);
+    setFolderName("");
+    setFolderError(null);
+    setFolderModalOpen(true);
+  }
+
+  async function removeFolder(id: string, name: string) {
+    if (!confirm(`¿Eliminar «${name}»? Sus registros quedarán sin carpeta. Sus subcarpetas pasarán al nivel principal y conservarán sus registros.`)) return;
+    setFolderDeleteError(null);
+    try {
+      await deleteFolder(id);
+      if (activeFolderId === id) router.replace("/vault");
+    } catch (err) {
+      setFolderDeleteError(err instanceof Error ? err.message : "No se pudo eliminar la carpeta");
+    }
   }
 
   async function addFolder(e?: React.FormEvent) {
@@ -122,7 +153,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setFolderBusy(true);
     setFolderError(null);
     try {
-      await createFolder(name);
+      await createFolder(name, folderParentId || null);
       closeFolderModal();
     } catch (err) {
       setFolderError(err instanceof Error ? err.message : "No se pudo crear la carpeta");
@@ -181,10 +212,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             type="button"
             title="Añadir carpeta"
             aria-label="Añadir carpeta"
-            onClick={() => {
-              closeNav();
-              setFolderModalOpen(true);
-            }}
+            onClick={() => openFolderModal()}
             className="folder-add"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -201,41 +229,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {folders.length === 0 ? (
             <p className="px-3 py-8 text-center text-sm text-[var(--muted)]">Aún no hay carpetas.</p>
           ) : null}
-          {folders.map((folder) => {
-            const active = pathname === "/vault" && activeFolderId === folder.id;
-            const count = items.filter((item) => item.folderId === folder.id).length;
-            return (
-              <div key={folder.id} className="flex items-center">
-                <Link
-                  href={`/vault?folder=${encodeURIComponent(folder.id)}`}
-                  onClick={closeNav}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-2 text-sm hover:bg-[var(--surface-2)] ${
-                    active
-                      ? "bg-[var(--accent)]/10 font-medium text-[var(--accent)]"
-                      : "text-[var(--foreground)]"
-                  }`}
-                >
-                  <UiIcon name="folder" size={18} className="shrink-0 text-[var(--accent)]/70" />
-                  <span className="flex-1 truncate">{folder.name}</span>
-                  <span className="folder-count">{count}</span>
-                </Link>
-                <button
-                  type="button"
-                  title="Eliminar carpeta"
-                  aria-label={`Eliminar carpeta ${folder.name}`}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-red-50 hover:text-[var(--danger)]"
-                  onClick={() => void deleteFolder(folder.id)}
-                >
-                  <UiIcon name="close" size={14} />
-                </button>
-              </div>
-            );
-          })}
+          <FolderTree entries={orderedFolders} counts={folderCounts} activeId={pathname === "/vault" ? activeFolderId : null} onSelect={closeNav} onCreate={openFolderModal} onDelete={(id, name) => void removeFolder(id, name)} />
         </div>
+        {folderDeleteError ? <p role="alert" className="mt-2 px-2 text-xs text-[var(--danger)]">{folderDeleteError}</p> : null}
       </div>
-      <nav aria-label="Herramientas" className="mt-5 shrink-0 space-y-1 border-t border-[var(--border)] pt-4 text-sm">
-        <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--muted)]">Herramientas</p>
+      <nav aria-label="Herramientas" className="mt-5 shrink-0 border-t border-[var(--border)] pt-3 text-sm">
+        <button
+          type="button"
+          aria-expanded={toolsExpanded}
+          aria-controls={`sidebar-tools-${mobile ? "mobile" : "desktop"}`}
+          onClick={() => setToolsExpanded((expanded) => !expanded)}
+          className="flex min-h-10 w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--accent)]"
+        >
+          Herramientas
+          <UiIcon name={toolsExpanded ? "down" : "chevron"} size={16} />
+        </button>
+        <div id={`sidebar-tools-${mobile ? "mobile" : "desktop"}`} hidden={!toolsExpanded} className="mt-1 space-y-1">
         {TOOLS.map((item) => (
           <Link
             key={item.href}
@@ -252,6 +261,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {item.label}
           </Link>
         ))}
+        </div>
       </nav>
       <div className="sidebar-footer"><UiIcon name="lock" size={14} /> Cifrado de extremo a extremo</div>
     </>
@@ -373,12 +383,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           onClick={closeFolderModal}
         >
           <form
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="folder-dialog-title"
             onSubmit={(e) => void addFolder(e)}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md rounded-2xl bg-[var(--surface)] p-6 shadow-xl"
           >
             <div className="mb-5 flex items-start justify-between gap-4">
-              <h2 className="text-lg font-semibold">Añadir carpeta</h2>
+              <h2 id="folder-dialog-title" className="text-lg font-semibold">{folderParentId ? "Añadir subcarpeta" : "Añadir carpeta"}</h2>
               <button
                 type="button"
                 aria-label="Cerrar"
@@ -399,6 +412,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </svg>
               </span>
               <input
+                aria-label="Nombre de la carpeta"
                 ref={folderInputRef}
                 value={folderName}
                 onChange={(e) => {
@@ -409,6 +423,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 autoComplete="off"
                 className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] py-2.5 pr-3 pl-10 text-sm outline-none focus:border-[var(--accent)]"
               />
+            </label>
+            <label className="mt-4 block text-sm">
+              Carpeta superior
+              <select value={folderParentId} onChange={(e) => setFolderParentId(e.target.value)} disabled={folderBusy} className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-sm">
+                <option value="">Nivel principal</option>
+                {orderedFolders.map(({ folder, path }) => <option key={folder.id} value={folder.id}>{path}</option>)}
+              </select>
             </label>
             {folderError ? (
               <p className="mt-2 text-sm text-[var(--danger)]">{folderError}</p>

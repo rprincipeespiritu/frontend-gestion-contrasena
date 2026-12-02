@@ -2,6 +2,7 @@ export type PlanId = "free" | "trial" | "premium";
 
 /** Duración del plan de prueba. Debe coincidir con TRIAL_DAYS del backend. */
 export const TRIAL_DAYS = 30;
+export const FREE_ITEM_LIMIT = 100;
 
 export type PlanStatus = {
   plan: PlanId;
@@ -31,7 +32,7 @@ export const FREE_PLAN: PlanStatus = {
   canStartTrial: true,
   checkoutEnabled: false,
   portalEnabled: false,
-  limits: { items: 50, masks: 1 },
+  limits: { items: FREE_ITEM_LIMIT, masks: 1 },
 };
 
 export function formatPlanDate(iso: string | null) {
