@@ -1,5 +1,7 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+Para levantar CifraLock completo en la rama `dev`, preparar PostgreSQL y validar subcarpetas y el límite gratuito de 100 registros, consulta [la guía de desarrollo local](../backend-gestion-contrasena/docs/desarrollo-local.md) del backend hermano.
+
 ## Getting Started
 
 First, run the development server:
