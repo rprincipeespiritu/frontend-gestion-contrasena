@@ -1,10 +1,10 @@
 import { prepareRegister, encryptJson } from "../dist/crypto.js";
 
-export async function fixture() {
+export async function fixture({ siteUrl = "http://localhost:43119/login" } = {}) {
   const password = "Solo-pruebas-locales-2026!";
   const registered = await prepareRegister("prueba@example.test", password);
   const records = [
-    { id: "local", name: "Acceso local", username: "usuario-local", password: "clave-local-ficticia", url: "http://localhost:43119/login" },
+    { id: "local", name: "Acceso local", username: "usuario-local", password: "clave-local-ficticia", url: siteUrl },
     { id: "other", name: "Otro sitio", username: "usuario-otro", password: "clave-otro-ficticia", url: "https://example.test" },
     { id: "html", name: "<img src=x onerror=alert(1)>", username: "<script>alert(1)</script>", password: "clave-html", url: "https://safe.example.test" },
   ];

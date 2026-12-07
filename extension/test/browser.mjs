@@ -5,10 +5,12 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { fixture } from "./fixtures.mjs";
 
-const built = fileURLToPath(new URL("../dist", import.meta.url));
-const output = new URL("../test-results/", import.meta.url);
+const production = process.argv.includes("--production");
+const built = fileURLToPath(new URL(production ? "../dist-production" : "../dist", import.meta.url));
+const output = new URL(production ? "../test-results/production/" : "../test-results/", import.meta.url);
 await mkdir(output, { recursive: true });
-const data = await fixture();
+const site = production ? "https://demo.cifralock.test" : "http://localhost:43119";
+const data = await fixture({ siteUrl: `${site}/login` });
 let offline = false;
 const requests = [];
 // A real local HTTP fixture also verifies extension-origin fetch without CORS
@@ -23,15 +25,15 @@ const server = createServer(async (req, res) => {
   res.end(JSON.stringify(payload ?? {}));
 });
 await new Promise((resolve) => server.listen(0, "localhost", resolve));
-const api = `http://localhost:${server.address().port}`;
+const api = production ? "https://backend-gestion-contrasena-production.up.railway.app" : `http://localhost:${server.address().port}`;
 const dist = fileURLToPath(new URL("unpacked/", output));
 await cp(built, dist, { recursive: true });
-for (const file of ["vault.js", "manifest.json"]) {
+for (const file of production ? [] : ["config.js", "manifest.json"]) {
   const path = new URL(`unpacked/${file}`, output);
   await writeFile(path, (await readFile(path, "utf8")).replaceAll("http://localhost:4000", api));
 }
 const context = await chromium.launchPersistentContext("", {
-  channel: "chromium", headless: true, viewport: { width: 420, height: 780 },
+  channel: "chromium", headless: true, viewport: production ? { width: 1280, height: 800 } : { width: 420, height: 780 },
   args: [`--disable-extensions-except=${dist}`, `--load-extension=${dist}`],
 });
 const errors = [];
@@ -45,12 +47,12 @@ async function suggestionText(page) {
     return walk(root);
   } finally { await devtools.detach(); }
 }
-function installPanelAdapters() {
+function installPanelAdapters(site) {
   const query = chrome.tabs.query.bind(chrome.tabs);
   chrome.tabs.query = async (filter) => {
     if (filter.active) {
       const tabs = await query({});
-      return tabs.filter((tab) => tab.url?.startsWith("http://localhost:43119/"));
+      return tabs.filter((tab) => tab.url?.startsWith(`${site}/`));
     }
     return query(filter);
   };
@@ -58,7 +60,18 @@ function installPanelAdapters() {
 }
 context.on("page", (page) => page.on("pageerror", (error) => errors.push(error.message)));
 try {
-  await context.route("http://localhost:43119/**", (route) => route.fulfill({
+  // Production uses the exact package, CSP and HTTPS origins. Only API responses
+  // and the demo website are intercepted; no real user's credentials are used.
+  if (production) await context.route(`${api}/**`, async (route) => {
+    if (offline) return route.abort("connectionfailed");
+    const request = route.request();
+    const body = request.postData() || "";
+    const path = new URL(request.url()).pathname;
+    requests.push({ path, body });
+    const payload = data.response(path, body ? JSON.parse(body) : {}, request.headers().authorization);
+    await route.fulfill({ status: payload ? 200 : 401, contentType: "application/json", body: JSON.stringify(payload ?? {}) });
+  });
+  await context.route(`${site}/**`, (route) => route.fulfill({
     contentType: "text/html", body: '<!doctype html><html><head><style>body{font:16px system-ui;background:#f6f8fc;padding:32px 12px}form{background:white;border:1px solid #ddd;border-radius:16px;padding:24px}label{display:block;margin-bottom:24px}input{display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:14px;border:1px solid #bbb;border-radius:8px}button{padding:10px 24px}</style></head><body><h1>Acceso de prueba</h1><form><label>Usuario<input id="username" autocomplete="username"></label><label>Clave<input id="password" type="password" autocomplete="current-password"></label><button>Entrar</button></form><script>window.submissions=0; document.querySelector("form").onsubmit=e=>{e.preventDefault();window.submissions++};</script></body></html>',
   }));
   const manager = await context.newPage();
@@ -68,7 +81,7 @@ try {
   const id = await card.getAttribute("id");
   assert.ok(id && /^[a-p]{32}$/.test(id), "Chrome loaded the real extension");
   const target = await context.newPage();
-  await target.goto("http://localhost:43119/login");
+  await target.goto(`${site}/login`);
   await target.bringToFront();
   await target.locator("#username").click();
   await target.locator("[data-cifralock-suggestions]").waitFor();
@@ -79,7 +92,7 @@ try {
   panel = await context.newPage();
   // Open the real popup as a page for automation. Only active-tab selection and
   // clipboard writes are simulated; chrome.scripting and extension fetch are real.
-  await panel.addInitScript(installPanelAdapters);
+  await panel.addInitScript(installPanelAdapters, site);
   await panel.goto(`chrome-extension://${id}/popup.html`);
   await panel.locator("#login-view").waitFor();
   await panel.locator("body").screenshot({ path: fileURLToPath(new URL("login.png", output)) });
@@ -169,7 +182,7 @@ try {
   assert.equal(await target.locator("[data-cifralock-suggestions]").count(), 0);
   await target.reload();
   panel = await context.newPage();
-  await panel.addInitScript(installPanelAdapters);
+  await panel.addInitScript(installPanelAdapters, site);
   await panel.goto(`chrome-extension://${id}/popup.html`);
   // Closing and reopening the popup must retain the temporary session.
   await panel.locator("#vault-view").waitFor();

@@ -1,12 +1,14 @@
 {
   "name": "cifralock-extension",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "node build.mjs && node --test test/*.test.mjs",
-    "test:browser": "node build.mjs && node test/browser.mjs"
+    "build:production": "node build.mjs --production",
+    "test": "node build.mjs && node build.mjs --production && node --test test/*.test.mjs",
+    "test:browser": "node build.mjs && node test/browser.mjs",
+    "test:browser:production": "node build.mjs && node build.mjs --production && node test/browser.mjs --production"
   },
   "devDependencies": {
     "playwright": "1.62.1"

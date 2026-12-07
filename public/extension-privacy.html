@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cómo la extensión CifraLock usa y protege tus datos. Responsable: RPE SOFTWARE.">
+  <title>Privacidad de la extensión · CifraLock</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#23304a;background:#f5f7fd;line-height:1.7}*{box-sizing:border-box}body{margin:0}main{max-width:820px;margin:40px auto;padding:36px 42px;background:white;border:1px solid #e0e7f4;border-radius:20px}a{color:#3159da}h1{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.2;letter-spacing:-1px}h2{font-size:1.25rem;margin-top:32px;line-height:1.4}.brand{font-size:1.3rem;font-weight:750;text-decoration:none}.meta{color:#66758d;font-size:.9rem}.intro{background:#eef3ff;border-radius:12px;padding:16px 20px}li{margin:8px 0}footer{margin-top:32px;border-top:1px solid #e0e7f4;padding-top:20px;font-size:.9rem}@media(max-width:600px){main{margin:12px;padding:24px 20px}ul{padding-left:22px}}
+  </style>
+</head>
+<body><main>
+  <a class="brand" href="https://www.cifralock.com">CifraLock</a>
+  <h1>Privacidad de la extensión</h1>
+  <p class="meta">Responsable: RPE SOFTWARE · Actualizada el 7 de diciembre de 2026</p>
+  <p class="intro">La extensión te permite consultar y utilizar las contraseñas de tu bóveda CifraLock. Detecta campos de acceso en páginas HTTPS y muestra cuentas del sitio actual. Tú eliges cuándo copiar o completar una credencial.</p>
+  <h2>Qué datos utiliza</h2>
+  <ul>
+    <li><strong>Cuenta y autenticación:</strong> correo electrónico, parámetros de cifrado y un hash de autenticación enviado a la API de CifraLock mediante HTTPS. Tu contraseña maestra se procesa en la extensión y no se envía al servidor.</li>
+    <li><strong>Bóveda:</strong> descarga registros cifrados de tu cuenta y descifra localmente los de tipo contraseña. Utiliza su nombre, usuario, contraseña y dirección web para buscar, copiar y completar.</li>
+    <li><strong>Página actual:</strong> consulta su dirección y los campos y destinos del formulario para identificar cuentas coincidentes y verificar dónde se completarán. Este análisis se realiza en el navegador; la extensión no envía el historial de navegación a CifraLock ni crea un registro de páginas visitadas.</li>
+  </ul>
+  <h2>Dónde se conservan y cuándo se eliminan</h2>
+  <p>Mientras la bóveda está desbloqueada, los registros descifrados se mantienen temporalmente en el almacenamiento de sesión en memoria de Chrome, limitado a los contextos de confianza de la extensión. Cerrar el panel conserva esa sesión para poder mostrar sugerencias. La contraseña maestra, el token de acceso y las claves de cifrado no se guardan de forma persistente.</p>
+  <p>El bloqueo manual o cinco minutos sin usar una credencial eliminan la sesión. Cerrar el navegador, recargar, deshabilitar o desinstalar la extensión también descarta esa sesión. Las consultas automáticas de sugerencias no prolongan el plazo. El navegador gestiona la liberación física de memoria.</p>
+  <p>Los datos cifrados de tu cuenta permanecen en el servicio CifraLock para que puedas acceder desde la web. Desinstalar la extensión no elimina tu cuenta ni tu bóveda del servicio. Para consultas sobre tus datos o solicitar su eliminación, escribe a <a href="mailto:rprincipe.es@gmail.com">rprincipe.es@gmail.com</a>.</p>
+  <h2>Cuándo se comparte información</h2>
+  <p>La extensión se conecta a la infraestructura de CifraLock, alojada en Railway, para autenticarte y obtener tu bóveda cifrada. Las conexiones HTTPS transmiten los datos necesarios para prestar ese servicio y la dirección IP inherente a la conexión.</p>
+  <p>Solo al elegir <strong>Autocompletar</strong> o una cuenta sugerida se escriben el usuario y la contraseña en los campos del sitio seleccionado, donde ese sitio puede leerlos. La extensión comprueba la coincidencia exacta de origen y no envía el formulario.</p>
+  <p>Al elegir <strong>Copiar</strong>, el dato queda en el portapapeles del sistema. Bloquear o cerrar la extensión no lo borra; otras aplicaciones con acceso al portapapeles podrían leerlo. La extensión no solicita permiso para leer el portapapeles.</p>
+  <h2>Permisos de Chrome</h2>
+  <ul>
+    <li><strong>Acceso a sitios HTTPS:</strong> detectar formularios y mostrar sugerencias al enfocar sus campos, sin tener que pulsar el icono en cada página. También permite conectar con la API de CifraLock.</li>
+    <li><strong>Pestaña activa y ejecución de scripts:</strong> comprobar el destino y escribir la credencial que elijas.</li>
+    <li><strong>Escritura en el portapapeles:</strong> copiar un usuario o contraseña cuando lo solicites.</li>
+    <li><strong>Almacenamiento y alarmas:</strong> mantener la sesión temporal y aplicar el bloqueo automático.</li>
+  </ul>
+  <p>Puedes restringir el acceso a sitios desde los ajustes de la extensión en Chrome. Las sugerencias automáticas solo funcionan en los sitios autorizados. No se completan marcos incrustados (iframes) ni formularios ambiguos o destinados a otro origen.</p>
+  <h2>Uso limitado de datos</h2>
+  <p>RPE SOFTWARE utiliza los datos tratados por la extensión para ofrecer las funciones descritas de gestión y autocompletado de credenciales. No los vende ni los utiliza para publicidad personalizada, evaluación crediticia o fines ajenos a estas funciones. La extensión no incorpora rastreadores publicitarios ni analítica de navegación.</p>
+  <p>El uso y la transferencia de información obtenida mediante las API de Chrome cumplen la <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq">Política de Datos del Usuario de Chrome Web Store</a>, incluidas las restricciones de Uso Limitado.</p>
+  <h2>Contacto y alcance</h2>
+  <p>Esta política describe la extensión CifraLock. Los sitios donde eliges completar credenciales y los demás servicios que uses tienen sus propias condiciones y políticas. Para preguntas de privacidad o soporte, contacta con <strong>RPE SOFTWARE</strong> en <a href="mailto:rprincipe.es@gmail.com">rprincipe.es@gmail.com</a>.</p>
+  <footer><a href="https://www.cifralock.com">Volver a CifraLock</a> · RPE SOFTWARE</footer>
+</main></body></html>

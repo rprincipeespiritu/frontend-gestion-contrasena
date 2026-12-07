@@ -1,18 +1,18 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CifraLock DEV</title><link rel="stylesheet" href="popup.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{title}}</title><link rel="stylesheet" href="popup.css"></head>
 <body>
-  <header><img src="icon-48.png" width="40" height="40" alt=""><div><strong>Cifra<span>Lock</span></strong><small>Tu bóveda, a mano</small></div><span class="badge">DEV · LOCAL</span></header>
+  <header><img src="icon-48.png" width="40" height="40" alt=""><div><strong>Cifra<span>Lock</span></strong><small>Tu bóveda, a mano</small></div><span class="badge">{{badge}}</span></header>
   <main>
     <section id="login-view">
-      <div class="intro"><span class="eyebrow">TU ESPACIO SEGURO</span><h1>Abre tu bóveda</h1><p>Accede con tu cuenta local de CifraLock.</p></div>
+      <div class="intro"><span class="eyebrow">TU ESPACIO SEGURO</span><h1>Abre tu bóveda</h1><p>Accede con {{account}}.</p></div>
       <form id="login-form">
         <label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="tu@correo.com" required>
         <label for="password">Contraseña maestra</label><input id="password" type="password" autocomplete="off" required placeholder="Tu contraseña maestra">
         <button class="primary" id="unlock" type="submit">Desbloquear bóveda</button>
       </form>
       <p class="hint">Al desbloquear, podrás elegir tus cuentas junto a los campos de acceso. La bóveda se bloquea tras 5 minutos de inactividad o al cerrar el navegador.</p>
-      <a href="http://localhost:3000/register" target="_blank" rel="noopener noreferrer">Crear una cuenta local ↗</a>
+      <a href="{{web}}/register" target="_blank" rel="noopener noreferrer">{{create}} ↗</a>
     </section>
     <section id="vault-view" hidden>
       <div class="section-heading"><h1>Mis contraseñas</h1><button id="lock" class="subtle" type="button">Bloquear</button></div>
@@ -21,11 +21,11 @@
       <label class="check"><input id="site-only" type="checkbox"> Solo este sitio</label>
       <p id="count" class="count"></p><div id="items"></div>
       <p id="empty" class="empty" hidden>No hay contraseñas que coincidan.</p>
-      <a href="http://localhost:3000/vault" target="_blank" rel="noopener noreferrer">Gestionar mi bóveda ↗</a>
+      <a href="{{web}}/vault" target="_blank" rel="noopener noreferrer">Gestionar mi bóveda ↗</a>
     </section>
     <p id="message" role="status" aria-live="polite" hidden></p>
   </main>
-  <footer>Bloqueo automático · Cifrado de extremo a extremo</footer>
+  <footer>Bloqueo automático · Cifrado de extremo a extremo<br><a href="{{web}}/extension-privacy.html" target="_blank" rel="noopener noreferrer">Privacidad</a> · <a href="mailto:rprincipe.es@gmail.com">Soporte</a></footer>
   <script type="module" src="popup.js"></script>
 </body>
 </html>
