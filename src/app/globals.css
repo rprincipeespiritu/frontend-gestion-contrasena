@@ -60,7 +60,12 @@ body {
 .folder-tree-link[aria-current="page"] { color: var(--accent); background: #eaf0ff; font-weight: 600; }
 .folder-tree-action { display: grid; place-items: center; width: 24px; min-height: 32px; flex-shrink: 0; border-radius: 6px; color: var(--muted); }
 .folder-tree-action:hover { background: #eaf0ff; color: var(--accent); }
-.folder-tree-delete:hover { color: var(--danger); background: #fff2f4; }
+.folder-tree-action[aria-expanded="true"] { background: #eaf0ff; color: var(--accent); }
+.folder-action-menu { position: fixed; z-index: 70; width: 208px; padding: 5px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 10px 30px #1c315b24; }
+.folder-action-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 7px; text-align: left; font-size: 13px; color: var(--foreground); }
+.folder-action-menu button:hover, .folder-action-menu button:focus-visible { background: #eaf0ff; color: var(--accent); outline: none; }
+.folder-action-menu .folder-menu-delete { color: var(--danger); }
+.folder-action-menu .folder-menu-delete:hover, .folder-action-menu .folder-menu-delete:focus-visible { background: #fff2f4; color: var(--danger); }
 .tool-link { font-size: 12px; min-height: 38px; }
 .tool-link > svg { color: #7b88a5; }
 .tool-link[aria-current="page"] > svg { color: var(--accent); }

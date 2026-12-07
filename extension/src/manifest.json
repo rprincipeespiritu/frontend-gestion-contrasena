@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "CifraLock · DEV",
+  "version": "0.2.0",
+  "description": "Sugiere tus cuentas al seleccionar un campo de acceso y completa con un clic.",
+  "minimum_chrome_version": "127",
+  "permissions": ["activeTab", "scripting", "clipboardWrite", "storage", "alarms"],
+  "host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [{
+    "matches": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"],
+    "js": ["content.js"],
+    "run_at": "document_idle",
+    "all_frames": false
+  }],
+  "action": {
+    "default_title": "Abrir CifraLock DEV",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icon-16.png", "32": "icon-32.png" }
+  },
+  "icons": { "16": "icon-16.png", "48": "icon-48.png", "128": "icon-128.png" },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src http://localhost:4000; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+  }
+}
