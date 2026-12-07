@@ -1,6 +1,7 @@
 import { deriveMasterMaterial, authHashFromMaterial, masterKeyFromMaterial, unprotectVaultKey, decryptJson } from "./crypto.js";
 
-export const API_URL = "http://localhost:4000";
+import { API_URL } from "./config.js";
+export { API_URL } from "./config.js";
 export const LOCK_AFTER_MS = 5 * 60 * 1000;
 
 export class VaultSession {
@@ -40,7 +41,7 @@ export class VaultSession {
         });
       } catch {
         current();
-        throw new Error("No se pudo conectar. Comprueba que el backend local esté en localhost:4000.");
+        throw new Error("No se pudo conectar con CifraLock. Comprueba tu conexión e inténtalo de nuevo.");
       }
       current();
       if (!response.ok) throw new Error(response.status === 401 ? "Revisa el correo y la contraseña maestra." : "El backend no pudo completar la operación. Inténtalo de nuevo.");

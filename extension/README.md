@@ -1,6 +1,17 @@
-# CifraLock para Chrome · DEV 0.2.0
+# CifraLock para Chrome · 0.3.0
 
-Extensión Manifest V3 independiente dentro del repositorio del frontend. No cambia la app Next.js, el backend ni su configuración de despliegue. Esta versión se conecta exclusivamente a `http://localhost:4000` y usa cuentas de la base **local**.
+Extensión Manifest V3 independiente dentro del repositorio del frontend. El build predeterminado sigue conectándose a `http://localhost:4000` con cuentas **locales**. El build de producción se conecta a `https://backend-gestion-contrasena-production.up.railway.app` y abre la web `https://www.cifralock.com`. No modifica el backend ni las variables del despliegue web.
+
+## Producción y Chrome Web Store
+
+```powershell
+npm run build:production
+powershell -NoProfile -File .\package-production.ps1
+```
+
+Carga `dist-production` para probar con tu cuenta de producción. `dist` conserva la edición DEV; ambas carpetas son generadas y se excluyen de Git. El paquete de tienda se crea en `release/cifralock-0.3.0-production.zip`. Incluye solo archivos de la extensión, sin dependencias, pruebas ni variables de entorno. Producción muestra el nombre **CifraLock** y solicita acceso automático solo a sitios HTTPS.
+
+Consulta la [guía de publicación](store/publication.md) y la [ficha preparada](store/listing-es.txt). La política pública está en `/extension-privacy.html`, bajo responsabilidad de RPE SOFTWARE. **Preparar el ZIP o desplegar la web no equivale a publicar en Chrome Web Store**: se necesita una cuenta de editor y la revisión de Google.
 
 ## Preparar y cargar
 
@@ -50,6 +61,7 @@ npm test
 npm ci
 npx playwright install chromium
 npm run test:browser
+npm run test:browser:production
 ```
 
 Las pruebas usan credenciales ficticias y respuestas de API simuladas. No leen cuentas ni datos reales. Las pruebas de navegador cargan una copia de la extensión en Chromium aislado, conectada a un servidor HTTP de pruebas en un puerto aleatorio. Verifican descifrado, errores, búsqueda, copia simulada, sugerencias desde el campo, desbloqueo desde la página, relleno por teclado, formularios dinámicos, restricciones de origen, bloqueo, expiración y reapertura del panel. Se simulan la selección de pestaña para el panel automatizado y el portapapeles; el detector, el servicio de fondo, la red y la inyección son reales. Las capturas se guardan en `test-results`.
@@ -60,4 +72,4 @@ Para una prueba manual, crea en tu bóveda local una contraseña con la URL exac
 
 Solo consulta y rellena registros de tipo contraseña. La creación/edición, carpetas, notas, passkeys, recuperación y renovación de datos se gestionan en la web. Para refrescar la lista, bloquea y vuelve a entrar. No rellena iframes, Shadow DOM ni accesos de múltiples pasos en esta versión. Chrome restringe páginas internas y determinadas páginas de su tienda.
 
-Todavía no es un paquete de producción ni se ha enviado a Chrome Web Store. El siguiente pase necesita una compilación con el origen del backend de producción autorizado, pruebas de integración y los materiales de publicación/privacidad. No basta con publicar la rama de la web para actualizar la extensión.
+La compilación de producción y sus materiales están preparados para el proceso de publicación; no implican que el elemento haya sido enviado o aprobado por Google. Las pruebas de producción cargan el paquete sin alterar sus hosts ni su CSP y simulan las respuestas de autenticación sobre HTTPS con datos ficticios. Antes del envío, el titular debe validar una sesión real y completar el registro de editor.

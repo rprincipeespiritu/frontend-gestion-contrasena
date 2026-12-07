@@ -1,0 +1,53 @@
+CifraLock — Ficha para Chrome Web Store
+
+Nombre: CifraLock
+Responsable/editor: RPE SOFTWARE
+Correo público de soporte: rprincipe.es@gmail.com
+Idioma principal: Español
+Sitio web: https://www.cifralock.com
+Política de privacidad: https://www.cifralock.com/extension-privacy.html
+Soporte: mailto:rprincipe.es@gmail.com
+Categoría sugerida: Productividad
+
+RESUMEN
+Sugiere tus cuentas al seleccionar un campo de acceso y completa con un clic.
+
+DESCRIPCIÓN
+Lleva las contraseñas de tu bóveda CifraLock a tus formularios de acceso.
+
+Desbloquea la extensión con tu cuenta de CifraLock. Al seleccionar un campo de usuario o contraseña en una página HTTPS compatible, verás las cuentas guardadas para ese sitio. Elige una para completar los campos; la extensión no envía el formulario.
+
+• Sugerencias junto a los campos de acceso, sin abrir el icono cada vez.
+• Búsqueda por nombre, usuario o sitio web.
+• Copia de usuario o contraseña cuando tú lo solicites.
+• Descifrado de la bóveda en tu navegador, compatible con la aplicación web.
+• Bloqueo manual y tras cinco minutos sin usar una credencial.
+
+La extensión consulta la dirección y los campos del sitio actual para encontrar coincidencias y validar el destino del autocompletado. Este análisis es local y no se utiliza para registrar tu historial de navegación. La contraseña maestra no se envía al servidor. Mientras la bóveda está desbloqueada, las credenciales descifradas permanecen temporalmente en la memoria de sesión de la extensión. Cerrar el panel conserva la sesión; cerrar el navegador la descarta.
+
+Requiere Chrome 127 o posterior y una cuenta de CifraLock. La extensión se distribuye sin coste; los límites y funciones de la cuenta dependen del plan contratado en la web.
+
+La creación y edición de registros se realiza en www.cifralock.com. Para cargar cambios recientes, bloquea y vuelve a desbloquear la extensión. El autocompletado exige coincidencia exacta de protocolo, dominio y puerto; no admite iframes ni formularios de varios pasos o ambiguos. Las sugerencias necesitan que Chrome permita acceso al sitio.
+
+RPE SOFTWARE · Soporte: rprincipe.es@gmail.com
+
+PROPÓSITO ÚNICO
+Permitir al usuario consultar y utilizar las credenciales de su bóveda CifraLock mediante búsqueda, copia y autocompletado voluntario en formularios de acceso del sitio correspondiente.
+
+JUSTIFICACIONES DE PERMISOS
+activeTab: identificar y comprobar la pestaña en la que el usuario solicita completar una credencial desde el panel.
+scripting: escribir usuario y contraseña en el documento principal después de la selección explícita de una cuenta, comprobando su origen y el destino del formulario.
+clipboardWrite: copiar la credencial elegida cuando el usuario pulsa Copiar usuario o Copiar clave. No se lee el portapapeles.
+storage: conservar temporalmente los registros descifrados y su vencimiento en chrome.storage.session, restringido a TRUSTED_CONTEXTS. No se usa almacenamiento persistente ni sincronizado para credenciales.
+alarms: eliminar la sesión al vencer el plazo de inactividad aunque el panel esté cerrado.
+https://*/*: detectar campos de acceso y mostrar sugerencias al enfocarlos en los sitios HTTPS autorizados por el usuario. El servicio de fondo también requiere conexión HTTPS a la API de CifraLock. La detección automática en sitios elegidos por cada usuario exige cobertura de hosts; no descarga código remoto ni recopila historial para analítica o publicidad.
+
+CÓDIGO REMOTO
+No. Todo el JavaScript ejecutable se incluye en el ZIP. La API devuelve datos JSON, nunca código para ejecutar.
+
+DECLARACIÓN DE DATOS PARA EL PANEL
+Revisar los textos exactos del formulario de Google antes de enviar. Declarar el tratamiento de información personal identificable (correo y usuarios), información de autenticación (contraseñas y datos de acceso), historial de navegación (dirección del sitio actual procesada localmente, sin historial persistente), actividad del usuario (enfoque y selección en formularios) y contenido de sitios web (campos y destinos de los formularios). La declaración abarca también datos procesados localmente. No declarar que la extensión no trata datos.
+
+La dirección IP se transmite necesariamente a la infraestructura al conectar con la API, sin geolocalización añadida por la extensión. No se accede a datos de salud, pagos ni comunicaciones personales como función de esta extensión.
+
+Certificaciones: no venta de datos; no usos ajenos al propósito declarado; no uso para solvencia crediticia. La política pública describe el uso limitado de la información.

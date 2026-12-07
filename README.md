@@ -37,6 +37,6 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
-## Extensión Chrome DEV
+## Extensión Chrome
 
-La extensión de Chrome para desarrollo local está en [extension/README.md](extension/README.md), con los pasos de instalación, alcance y pruebas. Su código se conserva en este repositorio; su API sigue siendo local y el despliegue web no la publica en Chrome Web Store.
+La extensión está en [extension/README.md](extension/README.md), con compilaciones separadas para DEV y producción. La [guía de publicación](extension/store/publication.md) incluye el paquete y la ficha de Chrome Web Store. El despliegue web no publica la extensión en la tienda.
