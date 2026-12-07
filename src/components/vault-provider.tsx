@@ -67,6 +67,7 @@ type VaultContextValue = {
   emptyTrash: () => Promise<void>;
   touchItem: (id: string) => Promise<void>;
   createFolder: (name: string, parentId?: string | null) => Promise<FolderDecrypted>;
+  renameFolder: (id: string, name: string) => Promise<void>;
   deleteFolder: (id: string) => Promise<void>;
   refreshVault: () => Promise<void>;
 };
@@ -381,6 +382,23 @@ export function VaultProvider({
     return folder;
   }, []);
 
+  const renameFolder = useCallback(async (id: string, name: string) => {
+    const key = keyRef.current;
+    if (!key) throw new Error("Bóveda bloqueada");
+    const nextName = name.trim();
+    if (!nextName) throw new Error("Escribe un nombre para la carpeta");
+    const nameCipher = await encryptJson(nextName, key);
+    if (keyRef.current !== key) throw new Error("Bóveda bloqueada");
+    const res = await api<{ folder: EncryptedFolder }>(`/api/folders/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ nameCipher }),
+    });
+    const [renamed] = await decryptFolders([res.folder], key);
+    if (!renamed) throw new Error("No se pudo renombrar la carpeta");
+    if (keyRef.current !== key) throw new Error("Bóveda bloqueada");
+    setFolders((prev) => prev.map((folder) => folder.id === id ? { ...folder, name: renamed.name } : folder));
+  }, []);
+
   const deleteFolder = useCallback(async (id: string) => {
     await api(`/api/folders/${id}`, { method: "DELETE" });
     setFolders((prev) => prev.filter((folder) => folder.id !== id).map((folder) =>
@@ -456,6 +474,7 @@ export function VaultProvider({
       emptyTrash,
       touchItem,
       createFolder,
+      renameFolder,
       deleteFolder,
       refreshVault,
     }),
@@ -484,6 +503,7 @@ export function VaultProvider({
       emptyTrash,
       touchItem,
       createFolder,
+      renameFolder,
       deleteFolder,
       refreshVault,
     ],

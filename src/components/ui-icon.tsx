@@ -6,6 +6,8 @@ const paths = {
   trash: "M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6m4-6v6",
   folder: "M3 7V5h6l2 2h10v12H3V7Z",
   plus: "M12 5v14M5 12h14",
+  edit: "m16 3 5 5M4 20l5-1L21 7l-5-5L4 14v6Z",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
   generator: "m4 20 12-12 4 4-12 12M14 10l4 4M5 3v4M3 5h4m12-4v4m-2-2h4M5 12v2m-1-1h2",
   import: "M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5",
   mail: "M3 5h18v14H3V5Zm0 1 9 7 9-7",

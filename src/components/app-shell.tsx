@@ -36,6 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     folders,
     items,
     createFolder,
+    renameFolder,
     deleteFolder,
   } = useVault();
   const pathname = usePathname();
@@ -48,12 +49,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [toolsExpanded, setToolsExpanded] = useState(() => pathname.startsWith("/tools/"));
   const [navPathname, setNavPathname] = useState(pathname);
   const [folderName, setFolderName] = useState("");
+  const [editingFolderId, setEditingFolderId] = useState<string | null>(null);
   const [folderParentId, setFolderParentId] = useState("");
   const [folderDeleteError, setFolderDeleteError] = useState<string | null>(null);
   const [folderError, setFolderError] = useState<string | null>(null);
   const [folderBusy, setFolderBusy] = useState(false);
   const [folderModalOpen, setFolderModalOpen] = useState(false);
   const folderInputRef = useRef<HTMLInputElement>(null);
+  const folderSavingRef = useRef(false);
   const orderedFolders = folderEntries(folders);
   const folderCounts = new Map<string, number>();
   for (const item of items) {
@@ -103,7 +106,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!folderModalOpen) return;
-    const t = window.setTimeout(() => folderInputRef.current?.focus(), 0);
+    const t = window.setTimeout(() => {
+      folderInputRef.current?.focus();
+      folderInputRef.current?.select();
+    }, 0);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeFolderModal();
     };
@@ -117,7 +123,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (locked) return <>{children}</>;
 
   function closeFolderModal() {
+    if (folderSavingRef.current) return;
     setFolderModalOpen(false);
+    setEditingFolderId(null);
     setFolderName("");
     setFolderParentId("");
     setFolderError(null);
@@ -125,8 +133,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   function openFolderModal(parentId = "") {
     setNavOpen(false);
+    setEditingFolderId(null);
     setFolderParentId(parentId);
     setFolderName("");
+    setFolderError(null);
+    setFolderModalOpen(true);
+  }
+
+  function openRenameFolderModal(id: string) {
+    const folder = folders.find((entry) => entry.id === id);
+    if (!folder) return;
+    setNavOpen(false);
+    setEditingFolderId(id);
+    setFolderParentId(folder.parentId || "");
+    setFolderName(folder.name);
     setFolderError(null);
     setFolderModalOpen(true);
   }
@@ -142,22 +162,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }
 
-  async function addFolder(e?: React.FormEvent) {
+  async function saveFolder(e?: React.FormEvent) {
     e?.preventDefault();
+    if (folderSavingRef.current) return;
     const name = folderName.trim();
     if (!name) {
       setFolderError("Escribe un nombre para la carpeta");
       folderInputRef.current?.focus();
       return;
     }
+    folderSavingRef.current = true;
     setFolderBusy(true);
     setFolderError(null);
     try {
-      await createFolder(name, folderParentId || null);
+      if (editingFolderId) await renameFolder(editingFolderId, name);
+      else await createFolder(name, folderParentId || null);
+      folderSavingRef.current = false;
       closeFolderModal();
     } catch (err) {
-      setFolderError(err instanceof Error ? err.message : "No se pudo crear la carpeta");
+      setFolderError(err instanceof Error ? err.message : "No se pudo guardar la carpeta");
     } finally {
+      folderSavingRef.current = false;
       setFolderBusy(false);
     }
   }
@@ -229,7 +254,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {folders.length === 0 ? (
             <p className="px-3 py-8 text-center text-sm text-[var(--muted)]">Aún no hay carpetas.</p>
           ) : null}
-          <FolderTree entries={orderedFolders} counts={folderCounts} activeId={pathname === "/vault" ? activeFolderId : null} onSelect={closeNav} onCreate={openFolderModal} onDelete={(id, name) => void removeFolder(id, name)} />
+          <FolderTree entries={orderedFolders} counts={folderCounts} activeId={pathname === "/vault" ? activeFolderId : null} onSelect={closeNav} onCreate={openFolderModal} onRename={openRenameFolderModal} onDelete={(id, name) => void removeFolder(id, name)} />
         </div>
         {folderDeleteError ? <p role="alert" className="mt-2 px-2 text-xs text-[var(--danger)]">{folderDeleteError}</p> : null}
       </div>
@@ -386,16 +411,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="folder-dialog-title"
-            onSubmit={(e) => void addFolder(e)}
+            onSubmit={(e) => void saveFolder(e)}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md rounded-2xl bg-[var(--surface)] p-6 shadow-xl"
           >
             <div className="mb-5 flex items-start justify-between gap-4">
-              <h2 id="folder-dialog-title" className="text-lg font-semibold">{folderParentId ? "Añadir subcarpeta" : "Añadir carpeta"}</h2>
+              <h2 id="folder-dialog-title" className="text-lg font-semibold">{editingFolderId ? "Renombrar carpeta" : folderParentId ? "Añadir subcarpeta" : "Añadir carpeta"}</h2>
               <button
                 type="button"
                 aria-label="Cerrar"
                 onClick={closeFolderModal}
+                disabled={folderBusy}
                 className="flex h-8 w-8 items-center justify-center rounded-md text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--foreground)]"
               >
                 ×
@@ -415,6 +441,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 aria-label="Nombre de la carpeta"
                 ref={folderInputRef}
                 value={folderName}
+                disabled={folderBusy}
                 onChange={(e) => {
                   setFolderName(e.target.value);
                   if (folderError) setFolderError(null);
@@ -424,23 +451,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] py-2.5 pr-3 pl-10 text-sm outline-none focus:border-[var(--accent)]"
               />
             </label>
-            <label className="mt-4 block text-sm">
+            {editingFolderId ? (
+              <p className="mt-3 text-sm text-[var(--muted)]">Sus registros y subcarpetas conservarán su ubicación.</p>
+            ) : <label className="mt-4 block text-sm">
               Carpeta superior
               <select value={folderParentId} onChange={(e) => setFolderParentId(e.target.value)} disabled={folderBusy} className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2.5 text-sm">
                 <option value="">Nivel principal</option>
                 {orderedFolders.map(({ folder, path }) => <option key={folder.id} value={folder.id}>{path}</option>)}
               </select>
-            </label>
+            </label>}
             {folderError ? (
-              <p className="mt-2 text-sm text-[var(--danger)]">{folderError}</p>
+              <p role="alert" className="mt-2 text-sm text-[var(--danger)]">{folderError}</p>
             ) : null}
-            <div className="mt-6 flex justify-end">
+            <div className="mt-6 flex justify-end gap-2">
+              <button type="button" onClick={closeFolderModal} disabled={folderBusy} className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm hover:bg-[var(--surface-2)] disabled:opacity-50">Cancelar</button>
               <button
                 type="submit"
                 disabled={folderBusy || !folderName.trim()}
                 className="rounded-lg bg-[var(--accent)] px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:bg-[#c5cdd4] disabled:text-white"
               >
-                {folderBusy ? "Guardando…" : "Guardar"}
+                {folderBusy ? "Guardando…" : editingFolderId ? "Guardar cambios" : "Guardar"}
               </button>
             </div>
           </form>

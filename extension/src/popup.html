@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CifraLock DEV</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header><img src="icon-48.png" width="40" height="40" alt=""><div><strong>Cifra<span>Lock</span></strong><small>Tu bóveda, a mano</small></div><span class="badge">DEV · LOCAL</span></header>
+  <main>
+    <section id="login-view">
+      <div class="intro"><span class="eyebrow">TU ESPACIO SEGURO</span><h1>Abre tu bóveda</h1><p>Accede con tu cuenta local de CifraLock.</p></div>
+      <form id="login-form">
+        <label for="email">Correo electrónico</label><input id="email" type="email" autocomplete="username" placeholder="tu@correo.com" required>
+        <label for="password">Contraseña maestra</label><input id="password" type="password" autocomplete="off" required placeholder="Tu contraseña maestra">
+        <button class="primary" id="unlock" type="submit">Desbloquear bóveda</button>
+      </form>
+      <p class="hint">Al desbloquear, podrás elegir tus cuentas junto a los campos de acceso. La bóveda se bloquea tras 5 minutos de inactividad o al cerrar el navegador.</p>
+      <a href="http://localhost:3000/register" target="_blank" rel="noopener noreferrer">Crear una cuenta local ↗</a>
+    </section>
+    <section id="vault-view" hidden>
+      <div class="section-heading"><h1>Mis contraseñas</h1><button id="lock" class="subtle" type="button">Bloquear</button></div>
+      <div class="site"><span class="eyebrow">SITIO ACTUAL</span><p id="site-name">Comprobando pestaña…</p></div>
+      <label for="search" class="sr-only">Buscar contraseñas</label><input id="search" type="search" placeholder="Buscar nombre, usuario o sitio…" autocomplete="off">
+      <label class="check"><input id="site-only" type="checkbox"> Solo este sitio</label>
+      <p id="count" class="count"></p><div id="items"></div>
+      <p id="empty" class="empty" hidden>No hay contraseñas que coincidan.</p>
+      <a href="http://localhost:3000/vault" target="_blank" rel="noopener noreferrer">Gestionar mi bóveda ↗</a>
+    </section>
+    <p id="message" role="status" aria-live="polite" hidden></p>
+  </main>
+  <footer>Bloqueo automático · Cifrado de extremo a extremo</footer>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
